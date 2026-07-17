@@ -353,7 +353,6 @@ app.post('/api/invitations/:id/respond', (req, res) => {
     res.status(500).json({ error: 'Internal Server Error' });
   }
 });
-
 // 5. Get creator status dashboard details
 app.get('/api/invitations/:id/status', (req, res) => {
   try {
@@ -389,7 +388,188 @@ app.get('/api/invitations/:id/status', (req, res) => {
   }
 });
 
+// ==========================================
+// TELEGRAM BOT WEBHOOK
+// ==========================================
+
+const WEBAPP_URL = process.env.WEBAPP_URL || 'https://taklifnoma.raxmonov.uz';
+
+// Telegram Bot Webhook Handler
+app.post('/api/telegram-webhook', (req, res) => {
+  try {
+    const update = req.body;
+    
+    if (update.message) {
+      const msg = update.message;
+      const chatId = msg.chat.id;
+      const text = (msg.text || '').trim();
+      const firstName = msg.from.first_name || '';
+      
+      // Handle /start command
+      if (text.startsWith('/start')) {
+        const parts = text.split(' ');
+        const inviteId = parts.length > 1 ? parts[1] : null;
+        
+        if (inviteId) {
+          // Look up the invitation from DB
+          const query = `SELECT * FROM invitations WHERE id = ?`;
+          db.get(query, [inviteId], (err, row) => {
+            if (err || !row) {
+              // Invitation not found
+              const errorText = `😔 Kechirasiz, bu taklifnoma topilmadi.\n\nTaklifnoma muddati o'tgan yoki noto'g'ri havola bo'lishi mumkin.`;
+              sendTelegramMessage(chatId, errorText);
+              return;
+            }
+            
+            // Send beautiful invitation message with WebApp button
+            const inviteMessage = 
+              `💌 *Sizga maxsus taklifnoma keldi!*\n\n` +
+              `✨ *${row.to_name}*, siz uchun ajoyib romantik taklifnoma tayyorlangan!\n\n` +
+              `👤 *Kimdan:* ${row.creatorName || 'Maxfiy shaxs'}\n` +
+              `📍 *Joylar:* ${JSON.parse(row.places).join(', ')}\n` +
+              `🕒 *Vaqtlar:* ${JSON.parse(row.times).join(', ')}\n\n` +
+              `Quyidagi tugmani bosib taklifnomani oching va javob bering! 👇`;
+            
+            const webappUrl = `${WEBAPP_URL}?id=${inviteId}`;
+            
+            // Send message with inline keyboard containing WebApp button
+            const token = process.env.TELEGRAM_BOT_TOKEN || '7815128038:AAEXV0D1n-07t097Y9z7E67T8E7b5e4c3d2';
+            const sendUrl = `https://api.telegram.org/bot${token}/sendMessage`;
+            
+            const payload = JSON.stringify({
+              chat_id: chatId,
+              text: inviteMessage,
+              parse_mode: 'Markdown',
+              reply_markup: {
+                inline_keyboard: [
+                  [
+                    {
+                      text: '💖 Taklifnomani ochish',
+                      web_app: { url: webappUrl }
+                    }
+                  ]
+                ]
+              }
+            });
+            
+            const reqTg = https.request(sendUrl, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Content-Length': Buffer.byteLength(payload)
+              }
+            }, (tgRes) => {
+              let data = '';
+              tgRes.on('data', chunk => { data += chunk; });
+              tgRes.on('end', () => {
+                try {
+                  const response = JSON.parse(data);
+                  if (!response.ok) {
+                    console.error('Telegram sendMessage error:', response);
+                  }
+                } catch (e) {
+                  console.error('Parse error:', e);
+                }
+              });
+            });
+            
+            reqTg.on('error', (err) => {
+              console.error('Telegram request failed:', err);
+            });
+            
+            reqTg.write(payload);
+            reqTg.end();
+          });
+        } else {
+          // Plain /start without invite ID — welcome message
+          const welcomeText = 
+            `🎉 *Taklifnoma Botiga Xush Kelibsiz!*\n\n` +
+            `Bu bot orqali siz sevimli insoningizga maxsus romantik taklifnoma yaratishingiz va yuborishingiz mumkin! 💖\n\n` +
+            `📝 *Qanday ishlaydi:*\n` +
+            `1. Quyidagi tugmani bosing\n` +
+            `2. Taklifnoma yarating (ism, joy, vaqt)\n` +
+            `3. Havolani crush'ingizga yuboring\n` +
+            `4. U taklifnomani ochib javob beradi!\n\n` +
+            `Boshlash uchun quyidagi tugmani bosing 👇`;
+          
+          const token = process.env.TELEGRAM_BOT_TOKEN || '7815128038:AAEXV0D1n-07t097Y9z7E67T8E7b5e4c3d2';
+          const sendUrl = `https://api.telegram.org/bot${token}/sendMessage`;
+          
+          const payload = JSON.stringify({
+            chat_id: chatId,
+            text: welcomeText,
+            parse_mode: 'Markdown',
+            reply_markup: {
+              inline_keyboard: [
+                [
+                  {
+                    text: '✨ Taklifnoma yaratish',
+                    web_app: { url: WEBAPP_URL }
+                  }
+                ]
+              ]
+            }
+          });
+          
+          const reqTg = https.request(sendUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Content-Length': Buffer.byteLength(payload)
+            }
+          }, (tgRes) => {
+            let data = '';
+            tgRes.on('data', chunk => { data += chunk; });
+            tgRes.on('end', () => {});
+          });
+          
+          reqTg.on('error', (err) => {
+            console.error('Telegram request failed:', err);
+          });
+          
+          reqTg.write(payload);
+          reqTg.end();
+        }
+      }
+    }
+    
+    // Always respond 200 to Telegram
+    res.status(200).json({ ok: true });
+  } catch (error) {
+    console.error('Webhook processing error:', error);
+    res.status(200).json({ ok: true });
+  }
+});
+
+// Register webhook with Telegram on startup
+function registerWebhook() {
+  const token = process.env.TELEGRAM_BOT_TOKEN || '7815128038:AAEXV0D1n-07t097Y9z7E67T8E7b5e4c3d2';
+  const webhookUrl = `${WEBAPP_URL}/api/telegram-webhook`;
+  const url = `https://api.telegram.org/bot${token}/setWebhook?url=${encodeURIComponent(webhookUrl)}`;
+  
+  https.get(url, (res) => {
+    let data = '';
+    res.on('data', chunk => { data += chunk; });
+    res.on('end', () => {
+      try {
+        const response = JSON.parse(data);
+        if (response.ok) {
+          console.log(`✅ Telegram webhook registered: ${webhookUrl}`);
+        } else {
+          console.error('❌ Webhook registration failed:', response);
+        }
+      } catch (e) {
+        console.error('Error parsing webhook response:', e);
+      }
+    });
+  }).on('error', (err) => {
+    console.error('Webhook registration request failed:', err);
+  });
+}
+
 // Start Server
 app.listen(PORT, () => {
   console.log(`Backend server running on SQLite port ${PORT}`);
+  // Register webhook after server starts
+  registerWebhook();
 });
