@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    container_name: date_backend
+    restart: always
+    environment:
+      - PORT=5000
+      - SQLITE_DB_PATH=/usr/src/app/data/invitations.db
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - ADMIN_CHAT_ID=${ADMIN_CHAT_ID}
+    volumes:
+      - ./backend/data:/usr/src/app/data
+    networks:
+      - proxy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: date_frontend
+    restart: always
+    depends_on:
+      - backend
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true

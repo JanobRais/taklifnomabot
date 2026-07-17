@@ -1,0 +1,18 @@
+# Dependency directories
+node_modules/
+
+# Local databases and SQLite files
+backend/data/
+*.db
+*.sqlite
+
+# Secrets and environment configs
+.env
+.env.local
+.env.*
+
+# Editor and OS junk
+.DS_Store
+.vscode/
+.idea/
+*.log

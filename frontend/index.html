@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maxsus Taklifnoma</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- CSS Styling -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Canvas for floating heart background animations -->
+  <canvas id="heart-canvas"></canvas>
+
+  <div class="app-container">
+    <!-- 1. BUILDER VIEW: Where users create their customized invitation -->
+    <div id="builder-view" class="view active">
+      <div class="glass-card builder-card">
+        <div class="card-header">
+          <div class="icon-circle">⚙️</div>
+          <h2>Taklifnoma Yaratuvchi</h2>
+          <p>Sevimli insoningiz uchun maxsus interaktiv taklifnoma yarating</p>
+        </div>
+        
+        <form id="builder-form" class="form-container">
+          <div class="input-group">
+            <label for="input-to">Kimga (Crush ismi) 💖</label>
+            <input type="text" id="input-to" placeholder="Masalan: Sevinch" required autocomplete="off">
+          </div>
+          
+          <div class="input-group">
+            <label for="input-message">Taklif matni (Ixtiyoriy) ✉️</label>
+            <textarea id="input-message" rows="3" placeholder="Siz bilan o'tgan har bir kunim men uchun baxt..."></textarea>
+          </div>
+
+          <div class="input-group">
+            <label>Joylar (Kamida 1ta tanlang) 📍</label>
+            <div class="tags-input-container" id="places-container">
+              <!-- Default options loaded dynamically or statically -->
+              <span class="tag-pill active" data-value="Kafe">☕️ Kafe <button type="button" class="tag-remove">&times;</button></span>
+              <span class="tag-pill active" data-value="Restoran">🍽 Restoran <button type="button" class="tag-remove">&times;</button></span>
+              <span class="tag-pill active" data-value="Kino">🎬 Kino <button type="button" class="tag-remove">&times;</button></span>
+              <button type="button" class="btn-add-tag" id="btn-add-place">+ Qo'shish</button>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label>Vaqtlar (Kamida 1ta tanlang) 🕒</label>
+            <div class="tags-input-container" id="times-container">
+              <span class="tag-pill active" data-value="Shanba, 18:00">🕒 Shanba, 18:00 <button type="button" class="tag-remove">&times;</button></span>
+              <span class="tag-pill active" data-value="Yakshanba, 16:00">🕒 Yakshanba, 16:00 <button type="button" class="tag-remove">&times;</button></span>
+              <button type="button" class="btn-add-tag" id="btn-add-time">+ Qo'shish</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary" id="btn-generate">
+            <span>Taklifnomani Yaratish ✨</span>
+          </button>
+        </form>
+
+        <div id="result-container" class="result-container hidden">
+          <div class="divider"></div>
+          <h3>Ulashish uchun tayyor taklifnoma:</h3>
+          <div class="url-copy-box">
+            <input type="text" id="generated-url" readonly>
+            <button class="btn-copy" id="btn-copy-url">Nusxalash 📋</button>
+          </div>
+          
+          <h3 style="margin-top: 10px;">Statusini tekshirish havolasi:</h3>
+          <div class="url-copy-box">
+            <input type="text" id="status-url" readonly>
+            <button class="btn-copy" id="btn-copy-status">Nusxalash 📋</button>
+          </div>
+
+          <div class="share-buttons-container">
+            <button class="btn-share-tg" id="btn-share-tg">
+              <span>Telegram orqali yuborish ✈️</span>
+            </button>
+          </div>
+          
+          <button class="btn-secondary" id="btn-go-to-status" style="margin-top: 5px;">
+            <span>Status panelini ochish 📊</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. INVITATION VIEW: The landing page with the pink card, names, and buttons -->
+    <div id="invitation-view" class="view">
+      <div class="glass-card invitation-card">
+        <div class="envelope-container">
+          <div class="envelope-icon">✉️</div>
+        </div>
+        
+        <div class="invitation-header">
+          <span class="subtitle">— MAXSUS TAKLIFNOMA —</span>
+          <h1 id="display-to" class="cursive-name">Sevinch</h1>
+          <div class="heart-divider">💖</div>
+        </div>
+
+        <div class="quote-box">
+          <p id="display-message">
+            "Har bir kun Siz bilan yanada mazmunli bo'lishiga ishonaman. Birga vaqt o'tkazsak, men uchun katta baxt bo'lardi."
+          </p>
+        </div>
+
+        <div class="invitation-body">
+          <p class="question-text">Men bilan uchrashishga rozi bo'lasizmi?</p>
+          
+          <div class="actions-container">
+            <!-- Yes button -->
+            <button id="btn-yes" class="btn-action yes-btn">
+              <span>Ha ✨💖</span>
+            </button>
+            
+            <!-- Flying No button wrapper for bounding area -->
+            <div class="no-btn-wrapper">
+              <button id="btn-no" class="btn-action no-btn">Yo'q</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer backlink to create own invitation -->
+      <button class="backlink-pill" id="btn-create-own">
+        <span>✈️ Bunday taklifnomani siz ham yarating →</span>
+      </button>
+    </div>
+
+    <!-- 3. COORDINATION VIEW: Select places and times -->
+    <div id="coordination-view" class="view">
+      <div class="glass-card coordination-card">
+        <div class="invitation-header">
+          <h2 class="section-title">Ajoyib! 🎉 Qayerga boramiz?</h2>
+        </div>
+
+        <div class="options-group">
+          <!-- Places selection -->
+          <div class="options-grid" id="coordination-places">
+            <!-- Will be dynamically populated based on API config -->
+          </div>
+        </div>
+
+        <div class="invitation-header" style="margin-top: 2rem;">
+          <h2 class="section-title">Qachon? 🕒</h2>
+        </div>
+
+        <div class="options-group">
+          <!-- Times selection -->
+          <div class="options-grid" id="coordination-times">
+            <!-- Will be dynamically populated based on API config -->
+          </div>
+        </div>
+
+        <div class="coordination-footer">
+          <button id="btn-submit-coordination" class="btn-primary">
+            <span>Yuborish 💌</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. SUCCESS VIEW: Show submission confirmation -->
+    <div id="success-view" class="view">
+      <div class="glass-card success-card">
+        <div class="success-icon-circle">🎉</div>
+        <h1 class="cursive-name" style="font-size: 3rem; margin-bottom: 1rem;">Ajoyib!</h1>
+        <p class="success-text">Javobingiz muvaffaqiyatli yuborildi 💌</p>
+        
+        <div class="summary-details">
+          <div class="summary-item">
+            <span class="label">📍 Joy(lar):</span>
+            <span class="value" id="summary-place">Yuklanmoqda...</span>
+          </div>
+          <div class="summary-item">
+            <span class="label">🕒 Vaqt(lar):</span>
+            <span class="value" id="summary-time">Yuklanmoqda...</span>
+          </div>
+        </div>
+
+        <button class="btn-secondary" id="btn-success-close">
+          <span>Yopish</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 5. STATUS VIEW: Creator checks invitation status -->
+    <div id="status-view" class="view">
+      <div class="glass-card status-card">
+        <div class="card-header">
+          <div class="icon-circle">📊</div>
+          <h2>Uchrashuv Status-Paneli</h2>
+          <p>Taklifnomangiz holatini kuzating</p>
+        </div>
+
+        <div class="status-timeline">
+          <div class="timeline-item active">
+            <span class="timeline-icon">⚙️</span>
+            <div class="timeline-content">
+              <h4>Taklifnoma Yaratildi</h4>
+              <p id="status-created-time">Sana ko'rsatilmoqda...</p>
+            </div>
+          </div>
+
+          <div class="timeline-item" id="timeline-opened">
+            <span class="timeline-icon">👀</span>
+            <div class="timeline-content">
+              <h4>Taklifnoma Ochildi</h4>
+              <p id="status-opened-desc">Hali ochilmagan</p>
+            </div>
+          </div>
+
+          <div class="timeline-item" id="timeline-responded">
+            <span class="timeline-icon">💌</span>
+            <div class="timeline-content">
+              <h4>Javob Yuborildi</h4>
+              <p id="status-responded-desc">Hali javob berilmagan</p>
+              
+              <div id="status-selection-details" class="hidden">
+                <div class="divider"></div>
+                <p><strong>📍 Tanlangan joy(lar):</strong> <br><span id="status-places" class="accent-text">Kino</span></p>
+                <p style="margin-top: 8px;"><strong>🕒 Belgilangan vaqt(lar):</strong> <br><span id="status-times" class="accent-text">Shanba, 18:00</span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider" style="margin: 20px 0;"></div>
+        
+        <button class="btn-primary" id="btn-status-refresh" style="width: 100%;">
+          <span>Yangilash 🔄</span>
+        </button>
+
+        <button class="btn-secondary" id="btn-status-back" style="width: 100%; margin-top: 10px;">
+          <span>Bosh sahifaga qaytish</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Custom Dialog Modals for dynamically adding places/times in builder -->
+  <div id="custom-modal" class="modal-backdrop hidden">
+    <div class="glass-card modal-card">
+      <h3 id="modal-title">Yangi element qo'shish</h3>
+      <div class="input-group" style="margin-top: 1rem;">
+        <input type="text" id="modal-input" placeholder="Yozing...">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="btn-modal-cancel">Bekor qilish</button>
+        <button type="button" class="btn-primary" id="btn-modal-save">Saqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
