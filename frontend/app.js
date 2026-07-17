@@ -745,12 +745,25 @@ document.getElementById('btn-status-back').addEventListener('click', () => {
 document.getElementById('btn-share-tg').addEventListener('click', () => {
   triggerHaptic('select');
   const url = document.getElementById('generated-url').value;
-  const text = `Sizga maxsus taklifnoma yuborildi! 💌 Uni ochish uchun havolani bosing:`;
+  
+  if (!url) {
+    console.error('No URL to share');
+    return;
+  }
+  
+  const text = `💌 Sizga maxsus taklifnoma yuborildi! Uni ochish uchun havolani bosing:`;
   const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
   
-  if (tg) {
-    tg.openTelegramLink(shareUrl);
-  } else {
+  try {
+    if (tg && tg.openTelegramLink) {
+      tg.openTelegramLink(shareUrl);
+    } else if (tg && tg.openLink) {
+      tg.openLink(shareUrl);
+    } else {
+      window.open(shareUrl, '_blank');
+    }
+  } catch (e) {
+    console.error('Share failed:', e);
     window.open(shareUrl, '_blank');
   }
 });
