@@ -664,7 +664,8 @@ document.getElementById('builder-form').addEventListener('submit', async (e) => 
     
     // Generate static URL routing links
     const baseUrl = window.location.origin + window.location.pathname;
-    const inviteUrl = baseUrl + '?id=' + id;
+    const botUsername = data.botUsername || 'your_bot';
+    const inviteUrl = `https://t.me/${botUsername}?start=${id}`;
     const statusUrl = baseUrl + '?status=' + id;
     
     document.getElementById('generated-url').value = inviteUrl;

@@ -10,6 +10,33 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 const ADMIN_CHAT_ID = process.env.ADMIN_CHAT_ID || '509575348';
 
+let botUsername = '';
+
+function fetchBotUsername() {
+  const token = process.env.TELEGRAM_BOT_TOKEN || '7815128038:AAEXV0D1n-07t097Y9z7E67T8E7b5e4c3d2';
+  const url = `https://api.telegram.org/bot${token}/getMe`;
+  
+  https.get(url, (res) => {
+    let data = '';
+    res.on('data', chunk => { data += chunk; });
+    res.on('end', () => {
+      try {
+        const response = JSON.parse(data);
+        if (response.ok && response.result) {
+          botUsername = response.result.username;
+          console.log(`Bot username fetched: @${botUsername}`);
+        }
+      } catch (e) {
+        console.error('Error parsing getMe response:', e);
+      }
+    });
+  }).on('error', (err) => {
+    console.error('Failed to fetch bot username:', err);
+  });
+}
+
+fetchBotUsername();
+
 // SQLite Database Setup
 const dbPath = process.env.SQLITE_DB_PATH || path.join(__dirname, 'data', 'invitations.db');
 
@@ -144,7 +171,7 @@ app.post('/api/invitations', (req, res) => {
                                 `🆔 *Loyiha ID:* \`${inviteId}\``;
       sendTelegramMessage(ADMIN_CHAT_ID, adminCreationText);
       
-      res.status(201).json({ success: true, id: inviteId });
+      res.status(201).json({ success: true, id: inviteId, botUsername: botUsername });
     });
   } catch (error) {
     console.error('Error creating invitation:', error);
