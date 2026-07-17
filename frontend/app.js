@@ -751,19 +751,13 @@ document.getElementById('btn-share-tg').addEventListener('click', () => {
     return;
   }
   
-  const text = `💌 Sizga maxsus taklifnoma yuborildi! Uni ochish uchun havolani bosing:`;
-  const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+  const shareText = '💌 Sizga maxsus taklifnoma yuborildi! Uni ochish uchun havolani bosing:';
+  const shareUrl = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(shareText);
   
-  try {
-    if (tg && tg.openTelegramLink) {
-      tg.openTelegramLink(shareUrl);
-    } else if (tg && tg.openLink) {
-      tg.openLink(shareUrl);
-    } else {
-      window.open(shareUrl, '_blank');
-    }
-  } catch (e) {
-    console.error('Share failed:', e);
+  // openTelegramLink automatically closes the WebApp and opens the link inside Telegram
+  if (tg && tg.openTelegramLink) {
+    tg.openTelegramLink(shareUrl);
+  } else {
     window.open(shareUrl, '_blank');
   }
 });
