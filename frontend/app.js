@@ -5,6 +5,19 @@ if (tg) {
   tg.expand();
 }
 
+// Place icons lookup mapping
+const PLACE_ICONS = {
+  'Kafe': '☕️',
+  'Restoran': '🍽',
+  'Kino': '🎬',
+  'Muzqaymoq': '🍦',
+  'Istirohat bog\'i': '🎡',
+  'Sayr': '🌳',
+  'Kofe': '☕️',
+  'Teatr': '🎭'
+};
+const DEFAULT_PLACE_ICON = '📍';
+
 // Global configurations & state
 let activeInviteId = null;
 let invitationConfig = null;
