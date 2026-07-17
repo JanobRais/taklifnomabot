@@ -842,3 +842,8 @@ body {
     padding: 20px;
   }
 }
+
+/* Global utility classes */
+.hidden {
+  display: none !important;
+}
