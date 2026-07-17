@@ -567,9 +567,54 @@ function registerWebhook() {
   });
 }
 
+// Set persistent Menu Button (bottom WebApp button)
+function setMenuButton() {
+  const token = process.env.TELEGRAM_BOT_TOKEN || '7815128038:AAEXV0D1n-07t097Y9z7E67T8E7b5e4c3d2';
+  const url = `https://api.telegram.org/bot${token}/setChatMenuButton`;
+  
+  const payload = JSON.stringify({
+    menu_button: {
+      type: 'web_app',
+      text: 'Taklifnoma yaratish',
+      web_app: { url: WEBAPP_URL }
+    }
+  });
+  
+  const req = https.request(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Content-Length': Buffer.byteLength(payload)
+    }
+  }, (res) => {
+    let data = '';
+    res.on('data', chunk => { data += chunk; });
+    res.on('end', () => {
+      try {
+        const response = JSON.parse(data);
+        if (response.ok) {
+          console.log('✅ Bot menu button set successfully');
+        } else {
+          console.error('❌ Menu button setup failed:', response);
+        }
+      } catch (e) {
+        console.error('Error parsing menu button response:', e);
+      }
+    });
+  });
+  
+  req.on('error', (err) => {
+    console.error('Menu button request failed:', err);
+  });
+  
+  req.write(payload);
+  req.end();
+}
+
 // Start Server
 app.listen(PORT, () => {
   console.log(`Backend server running on SQLite port ${PORT}`);
-  // Register webhook after server starts
+  // Register webhook and menu button after server starts
   registerWebhook();
+  setMenuButton();
 });
