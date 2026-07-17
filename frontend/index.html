@@ -11,7 +11,7 @@
   <!-- Telegram WebApp SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <!-- CSS Styling -->
-  <link rel="stylesheet" href="style.css?v=1.0.2">
+  <link rel="stylesheet" href="style.css?v=1.0.3">
 </head>
 <body>
   <!-- Canvas for floating heart background animations -->
@@ -65,17 +65,8 @@
 
         <div id="result-container" class="result-container hidden">
           <div class="divider"></div>
-          <h3>Ulashish uchun tayyor taklifnoma:</h3>
-          <div class="url-copy-box">
-            <input type="text" id="generated-url" readonly>
-            <button class="btn-copy" id="btn-copy-url">Nusxalash 📋</button>
-          </div>
           
-          <h3 style="margin-top: 10px;">Statusini tekshirish havolasi:</h3>
-          <div class="url-copy-box">
-            <input type="text" id="status-url" readonly>
-            <button class="btn-copy" id="btn-copy-status">Nusxalash 📋</button>
-          </div>
+          <input type="hidden" id="generated-url">
 
           <div class="share-buttons-container">
             <button class="btn-share-tg" id="btn-share-tg">
@@ -83,6 +74,12 @@
             </button>
           </div>
           
+          <h3 style="margin-top: 15px;">Statusini tekshirish havolasi:</h3>
+          <div class="url-copy-box">
+            <input type="text" id="status-url" readonly>
+            <button class="btn-copy" id="btn-copy-status">Nusxalash 📋</button>
+          </div>
+
           <button class="btn-secondary" id="btn-go-to-status" style="margin-top: 5px;">
             <span>Status panelini ochish 📊</span>
           </button>
@@ -258,6 +255,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=1.0.2"></script>
+  <script src="app.js?v=1.0.3"></script>
 </body>
 </html>
