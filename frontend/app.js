@@ -678,68 +678,24 @@ document.getElementById('builder-form').addEventListener('submit', async (e) => 
   }
 });
 
-// Copy url handler
-document.getElementById('btn-copy-url').addEventListener('click', () => {
-  const urlInput = document.getElementById('generated-url');
-  urlInput.select();
-  urlInput.setSelectionRange(0, 99999);
-  
-  navigator.clipboard.writeText(urlInput.value)
-    .then(() => {
-      triggerHaptic('success');
-      const copyBtn = document.getElementById('btn-copy-url');
-      const originalText = copyBtn.textContent;
-      copyBtn.textContent = 'Nusxalandi! ✓';
-      copyBtn.style.background = '#4dffa6';
-      copyBtn.style.color = '#000';
-      setTimeout(() => {
-        copyBtn.textContent = originalText;
-        copyBtn.style.background = '';
-        copyBtn.style.color = '';
-      }, 2000);
-    });
-});
-
-// Copy status handler
-document.getElementById('btn-copy-status').addEventListener('click', () => {
-  const urlInput = document.getElementById('status-url');
-  urlInput.select();
-  urlInput.setSelectionRange(0, 99999);
-  
-  navigator.clipboard.writeText(urlInput.value)
-    .then(() => {
-      triggerHaptic('success');
-      const copyBtn = document.getElementById('btn-copy-status');
-      const originalText = copyBtn.textContent;
-      copyBtn.textContent = 'Nusxalandi! ✓';
-      copyBtn.style.background = '#4dffa6';
-      copyBtn.style.color = '#000';
-      setTimeout(() => {
-        copyBtn.textContent = originalText;
-        copyBtn.style.background = '';
-        copyBtn.style.color = '';
-      }, 2000);
-    });
-});
-
-// Open status dashboard directly
-document.getElementById('btn-go-to-status').addEventListener('click', () => {
-  triggerHaptic('select');
-  loadStatusDashboard(activeInviteId);
-});
-
 // Refresh status dashboard
-document.getElementById('btn-status-refresh').addEventListener('click', () => {
-  triggerHaptic('select');
-  loadStatusDashboard(activeInviteId);
-});
+const statusRefreshBtn = document.getElementById('btn-status-refresh');
+if (statusRefreshBtn) {
+  statusRefreshBtn.addEventListener('click', () => {
+    triggerHaptic('select');
+    loadStatusDashboard(activeInviteId);
+  });
+}
 
 // Status dashboard back
-document.getElementById('btn-status-back').addEventListener('click', () => {
-  triggerHaptic('select');
-  window.history.pushState({}, document.title, window.location.pathname);
-  location.reload();
-});
+const statusBackBtn = document.getElementById('btn-status-back');
+if (statusBackBtn) {
+  statusBackBtn.addEventListener('click', () => {
+    triggerHaptic('select');
+    window.history.pushState({}, document.title, window.location.pathname);
+    location.reload();
+  });
+}
 
 // Telegram Share handler
 document.getElementById('btn-share-tg').addEventListener('click', () => {
